@@ -1,0 +1,53 @@
+# CSVファイルへの直接アクセスを拒否
+# PHPスクリプトからの内部アクセスのみ許可
+
+# すべてのHTTPアクセスを拒否
+<Files "*.csv">
+    # Apache 2.4以降の記法
+    <RequireAll>
+        Require all denied
+    </RequireAll>
+    
+    # Apache 2.2以前との互換性
+    Order allow,deny
+    Deny from all
+</Files>
+
+# Shift_JISファイルも明示的に拒否
+<Files "*shiftjis*">
+    # Apache 2.4以降の記法
+    <RequireAll>
+        Require all denied
+    </RequireAll>
+    
+    # Apache 2.2以前との互換性
+    Order allow,deny
+    Deny from all
+</Files>
+
+# 隠しファイル（.htaccessなど）へのアクセスも拒否
+<Files ".*">
+    # Apache 2.4以降の記法
+    <RequireAll>
+        Require all denied
+    </RequireAll>
+    
+    # Apache 2.2以前との互換性
+    Order allow,deny
+    Deny from all
+</Files>
+
+# ディレクトリリスティングを無効化
+Options -Indexes
+
+# MIMEタイプの設定（CSVファイルのダウンロードを防ぐ）
+<IfModule mod_mime.c>
+    # CSVファイルをテキストとして扱わない
+    RemoveType .csv
+    # 不明なファイルタイプとして扱う
+    AddType application/octet-stream .csv
+</IfModule>
+
+# エラーページの設定（アクセス拒否時のメッセージ）
+ErrorDocument 403 "Access Denied - This file is not accessible via web browser"
+ErrorDocument 404 "File Not Found"

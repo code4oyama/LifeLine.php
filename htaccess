@@ -1,0 +1,98 @@
+# DataReferencerV01 プロジェクト用 .htaccess
+# セキュリティとアクセス制御の設定
+
+# Apache 2.4以降の記法を使用
+<IfModule mod_authz_core.c>
+    # デフォルトですべてのファイルにアクセス許可
+    <RequireAll>
+        Require all granted
+    </RequireAll>
+</IfModule>
+
+# 特定のファイルタイプへのアクセス制御
+<FilesMatch "\.(csv|sql|md|log|bak|backup|old)$">
+    # Apache 2.4以降
+    <IfModule mod_authz_core.c>
+        <RequireAll>
+            Require all denied
+        </RequireAll>
+    </IfModule>
+    
+    # Apache 2.2以前との互換性
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# 隠しファイルへのアクセス拒否
+<FilesMatch "^\.">
+    # Apache 2.4以降
+    <IfModule mod_authz_core.c>
+        <RequireAll>
+            Require all denied
+        </RequireAll>
+    </IfModule>
+    
+    # Apache 2.2以前との互換性
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# PHPファイルは許可（APIとして機能）
+<FilesMatch "\.php$">
+    # Apache 2.4以降
+    <IfModule mod_authz_core.c>
+        <RequireAll>
+            Require all granted
+        </RequireAll>
+    </IfModule>
+    
+    # Apache 2.2以前との互換性
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Allow from all
+    </IfModule>
+</FilesMatch>
+
+# セキュリティヘッダーの設定
+<IfModule mod_headers.c>
+    # XSS攻撃を防ぐ
+    Header always set X-XSS-Protection "1; mode=block"
+    
+    # MIME-typeスニッフィングを防ぐ
+    Header always set X-Content-Type-Options "nosniff"
+    
+    # クリックジャッキングを防ぐ
+    Header always set X-Frame-Options "SAMEORIGIN"
+    
+    # リフェラー情報の制御
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# ディレクトリブラウジングを無効化
+Options -Indexes
+
+# サーバー情報の隠蔽
+<IfModule mod_headers.c>
+    Header unset Server
+    Header unset X-Powered-By
+</IfModule>
+
+# エラーページの設定
+ErrorDocument 403 "<!DOCTYPE html><html><head><title>Access Denied</title></head><body><h1>403 - Access Denied</h1><p>You don't have permission to access this resource.</p></body></html>"
+ErrorDocument 404 "<!DOCTYPE html><html><head><title>Not Found</title></head><body><h1>404 - Not Found</h1><p>The requested resource was not found on this server.</p></body></html>"
+
+# キャッシュ制御
+<IfModule mod_expires.c>
+    ExpiresActive On
+    
+    # PHP APIのレスポンスはキャッシュしない
+    <FilesMatch "\.php$">
+        ExpiresDefault "access plus 0 seconds"
+        Header set Cache-Control "no-cache, no-store, must-revalidate"
+        Header set Pragma "no-cache"
+    </FilesMatch>
+</IfModule>

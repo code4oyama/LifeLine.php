@@ -1,0 +1,35 @@
+# macOS
+.DS_Store
+
+# PHP
+*.log
+*.cache
+*.tmp
+vendor/
+composer.lock
+
+# VSCode
+.vscode/
+*.code-workspace
+
+# その他
+node_modules/
+.env
+.htaccess
+
+# データファイル
+# *.csv
+
+# バックアップや一時ファイル
+*~
+*.bak
+*.swp
+*.swo
+
+# テスト出力
+coverage/
+
+# OSごとの不要ファイル
+Thumbs.db
+
+# git管理外にしたいものがあれば追加してください
